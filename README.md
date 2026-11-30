@@ -292,10 +292,6 @@ The training process followed these steps:
 14. Generate predictions for the competition test dataset.
 15. Save the predictions to `submission.csv`.
 
-### Training Time
-
-The exact model training duration was not recorded in the notebook. Therefore, no specific training time is reported.
-
 ### Training Curves
 
 Training and validation log-loss curves were generated for the tuned XGBoost model across 100 boosting rounds.
