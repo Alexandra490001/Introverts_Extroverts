@@ -62,7 +62,7 @@ For numerical features, density-normalized histograms were used to compare the d
 
 The numerical distributions show that Introverts generally have higher `Time_spent_Alone` values. In comparison, Extroverts generally have higher values for `Social_event_attendance`, `Going_outside`, `Friends_circle_size`, and `Post_frequency`.
 
-<img width="300" height="450" alt="download" src="https://github.com/user-attachments/assets/e23afa70-b9b2-4367-9be4-8f199c777f67" />
+<img width="200" height="450" alt="download" src="https://github.com/user-attachments/assets/e23afa70-b9b2-4367-9be4-8f199c777f67" />
 
 The categorical features were compared using percentages within each personality class instead of raw counts. This makes the differences between the two classes easier to interpret.
 
