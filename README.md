@@ -82,7 +82,7 @@ The percentages for `Drained_after_socializing` were:
 
 These comparisons show that Introverts in this dataset more frequently reported stage fear and feeling drained after socializing. Extroverts more frequently reported not experiencing these characteristics.
 
-<img width="400" height="350" alt="download" src="https://github.com/user-attachments/assets/5ee128b2-93de-4d82-bdbc-9f1cb3a6672f" />
+<img width="400" height="200" alt="download" src="https://github.com/user-attachments/assets/5ee128b2-93de-4d82-bdbc-9f1cb3a6672f" />
 
 The numerical features were also examined using correlation analysis. `Time_spent_Alone` was negatively correlated with the other numerical social-activity features, while several social-activity features were positively related.
 
