@@ -15,147 +15,228 @@ The tuned XGBoost model achieved 96.90% accuracy on the validation set, compared
 
 The dataset comes from the [Kaggle Playground Series - Season 5, Episode 7](https://www.kaggle.com/competitions/playground-series-s5e7).
 
-The training dataset contains **18,524 rows and 9 columns**: one identifier, seven predictor features, and one target variable. The test dataset contains **6,175 rows and 8 columns**.
+The training dataset contains **18,524 rows and 9 columns**: one ID column, seven predictor features, and one target variable. The test dataset contains **6,175 rows and 8 columns**: one ID column and the same seven predictor features, without the target variable.
 
 The seven predictor features consist of:
 
 - **Five numerical features:** `Time_spent_Alone`, `Social_event_attendance`, `Going_outside`, `Friends_circle_size`, and `Post_frequency`.
 - **Two categorical features:** `Stage_fear` and `Drained_after_socializing`.
 
-The target variable is `Personality`, with two classes:
+The target variable is `Personality`, with two classes: `Extrovert` and `Introvert`.
 
-| Personality | Records | Percentage |
-|:------------|--------:|-----------:|
-| Extrovert   | 13,699  | 73.95%     |
-| Introvert   | 4,825   | 26.05%     |
-| **Total**   | **18,524** | **100%** |
+The class distribution in the original training dataset is:
+
+| Personality Class | Number of Records | Percentage |
+|---|---:|---:|
+| Extrovert | 13,699 | 73.95% |
+| Introvert | 4,825 | 26.05% |
+| **Total** | **18,524** | **100%** |
 
 The data was divided into an 80% training set (14,819 records) and a 20% validation set (3,705 records). A stratified split with `random_state=2008` was used to preserve the class proportions. The separate Kaggle test dataset was reserved for final predictions.
 
 ### Preprocessing / Clean Up
 
-The identifier column (`id`) was removed from the predictor features because it identifies each record rather than describing personality. The target column (`Personality`) was separated from the input features.
+The dataset was inspected for missing values, duplicate records, data types, and unusual numerical values before model training.
 
-The training data contained missing values in both numerical and categorical features. Removing every row with a missing value would have eliminated **8,335 records**, approximately **45%** of the dataset. Instead, missing values were handled through imputation:
+The `id` column was removed from the model inputs because it identifies individual records rather than describing behavioral characteristics. No duplicate rows were found during the data inspection.
 
-- Numerical features: missing values were replaced with the median.
-- Categorical features: missing values were replaced with the most frequent category.
+The dataset contained missing values in the predictor features. Removing every row containing at least one missing value would have eliminated approximately 8,335 records, or about 45% of the training dataset. To retain these observations, missing values were handled through imputation.
 
-The imputers were fitted on the training split and then applied to the validation split. This preserved the validation data for evaluation.
+Numerical features were imputed using the median, while categorical features were imputed using the most frequent value (mode). The median was selected because it is less affected by unusually high or low values than the mean.
 
-The categorical features used Yes/No values, which were encoded as:
+The two categorical features, `Stage_fear` and `Drained_after_socializing`, contained Yes/No values. These were encoded numerically using `No = 0` and `Yes = 1`. The target variable was also encoded, with `Extrovert = 0` and `Introvert = 1`.
 
-- No = 0
-- Yes = 1
+The numerical features were inspected for unusual values and potential outliers. Some high values were observed in `Time_spent_Alone`, but these observations were not removed from the dataset.
 
-The target labels were encoded as:
+For validation, the imputers were fitted using the training subset and then applied to the validation subset. For the final competition predictions, new imputers were fitted using all 18,524 labeled training records and applied to the competition test data.
 
-- Extrovert = 0
-- Introvert = 1
+No additional features were created, and no records were removed because of outliers or duplicate rows.
 
-The notebook found no duplicate training rows. The numerical feature ranges were also examined, and no clearly impossible values were identified.
+The complete preprocessing code and data-cleaning decisions are available in `Introverts_Extroverts.ipynb`.
 
 ### Data Visualization
 
-The notebook includes numerical distributions, normalized comparisons by personality class, categorical percentage tables and charts, and a correlation heatmap.
+Exploratory data analysis was used to understand how the numerical and categorical features differed between Introverts and Extroverts before model training.
 
-The numerical feature histograms compare Introverts and Extroverts using the same bin edges and `density=True`, allowing their distributions to be compared.
+For numerical features, density-normalized histograms were used to compare the distributions of the two personality classes. Shared bin edges and `density=True` were used so that the distributions could be compared fairly without the larger Extrovert class dominating the plots because of its higher number of observations.
 
-The comparisons showed these general patterns:
+The numerical distributions show that Introverts generally have higher `Time_spent_Alone` values. In comparison, Extroverts generally have higher values for `Social_event_attendance`, `Going_outside`, `Friends_circle_size`, and `Post_frequency`.
 
-- Introverts generally had higher `Time_spent_Alone` values.
-- Extroverts generally had higher `Social_event_attendance`, `Going_outside`, `Friends_circle_size`, and `Post_frequency` values.
+![Numerical feature distributions by personality](figures/numerical_distributions_by_personality.png)
 
-The categorical percentage tables showed strong differences between the two personality groups.
+The categorical features were compared using percentages within each personality class instead of raw counts. This makes the differences between the two classes easier to interpret.
 
-**Stage_fear**
+The percentages for `Stage_fear` were:
 
 | Personality | No | Yes |
-|:------------|---:|----:|
+|---|---:|---:|
 | Extrovert | 98.12% | 1.88% |
 | Introvert | 7.23% | 92.77% |
 
-**Drained_after_socializing**
+The percentages for `Drained_after_socializing` were:
 
 | Personality | No | Yes |
-|:------------|---:|----:|
+|---|---:|---:|
 | Extrovert | 98.22% | 1.78% |
 | Introvert | 7.54% | 92.46% |
 
-The correlation heatmap showed that `Time_spent_Alone` was negatively correlated with the other numerical features. Social activity features showed positive relationships with one another.
+These comparisons show that Introverts in this dataset more frequently reported stage fear and feeling drained after socializing. Extroverts more frequently reported not experiencing these characteristics.
+
+![Categorical feature comparisons by personality](figures/categorical_comparisons_by_personality.png)
+
+The numerical features were also examined using correlation analysis. `Time_spent_Alone` was negatively correlated with the other numerical social-activity features, while several social-activity features were positively related.
+
+These visualizations helped identify differences in the dataset and provided useful context for the classification task. They describe patterns in the data and do not establish causal relationships.
 
 ## Problem Formulation
 
-This is a binary classification problem.
+This project addresses a binary classification problem. The objective is to predict the `Personality` target variable using seven behavioral and social-activity features.
 
-The model receives seven predictor features describing social habits and personality-related responses. It predicts one of two output labels: `Extrovert` or `Introvert`.
+The model receives the following input features:
 
-XGBoost was selected because it can model relationships among tabular features and provides feature-importance measurements. A `DummyClassifier` was used first as a simple baseline that always predicts the most frequent class.
+- `Time_spent_Alone`
+- `Stage_fear`
+- `Social_event_attendance`
+- `Going_outside`
+- `Drained_after_socializing`
+- `Friends_circle_size`
+- `Post_frequency`
 
-## Training
+The output is one of two classes:
 
-### How the Model Was Trained
+- `Extrovert`
+- `Introvert`
 
-The baseline model used:
+The primary model used was **XGBoost (Extreme Gradient Boosting)**. XGBoost was selected because it is a tree-based boosting algorithm suitable for structured tabular data and can model relationships between multiple predictor features.
 
-`DummyClassifier(strategy="most_frequent")`
+A `DummyClassifier` using `strategy="most_frequent"` was also used as a baseline. This classifier always predicts the majority class, Extrovert, and provides a simple reference for evaluating whether the trained model improves on a basic prediction strategy.
+
+Two XGBoost configurations were evaluated.
 
 The original XGBoost model used:
 
-- `n_estimators=100`
-- `max_depth=3`
-- `learning_rate=0.1`
-- `objective="binary:logistic"`
-- `eval_metric="logloss"`
-- `random_state=2008`
+| Parameter | Value |
+|---|---:|
+| `n_estimators` | 100 |
+| `max_depth` | 3 |
+| `learning_rate` | 0.1 |
 
-GridSearchCV was then used to tune the XGBoost model. The search tested **27 combinations** of:
+The second configuration used GridSearchCV to tune the model. The search evaluated 27 combinations using five-fold cross-validation.
 
-- `n_estimators`: 100, 200, and 300
-- `max_depth`: 2, 3, and 4
-- `learning_rate`: 0.05, 0.1, and 0.2
+The following parameter values were tested:
 
-Five-fold cross-validation was used with accuracy as the scoring metric.
+| Parameter | Values Tested |
+|---|---|
+| `n_estimators` | 100, 200, 300 |
+| `max_depth` | 2, 3, 4 |
+| `learning_rate` | 0.05, 0.1, 0.2 |
 
-The best parameters were:
+The best configuration selected by GridSearchCV was:
 
 | Parameter | Selected Value |
-|:----------|---------------:|
-| `learning_rate` | 0.2 |
-| `max_depth` | 2 |
+|---|---:|
 | `n_estimators` | 100 |
+| `max_depth` | 2 |
+| `learning_rate` | 0.2 |
+| `objective` | `binary:logistic` |
+| `eval_metric` | `logloss` |
+| `random_state` | 2008 |
 
-The best cross-validation accuracy was **96.88%**.
+The selected configuration achieved approximately 96.88% cross-validation accuracy.
 
-## Performance Results
+## Training
 
-Accuracy measures the proportion of validation predictions that were correct. Precision measures how often predictions for a class were correct, while recall measures how many actual members of a class were identified. The F1-score combines precision and recall.
+The main training challenge was preparing the dataset without losing a large portion of the available observations. Since approximately 45% of the training records contained at least one missing value, dropping incomplete rows would have significantly reduced the dataset. Median and mode imputation allowed the project to retain the records while preparing the features for model training.
 
-The following results were obtained on the held-out validation dataset:
+Another challenge was selecting appropriate XGBoost settings. The original model already achieved high validation accuracy, so GridSearchCV was used to evaluate different combinations of tree depth, learning rate, and number of estimators. The tuned configuration produced a small improvement over the original model.
 
-| Model | Accuracy | Weighted Precision | Weighted Recall | Weighted F1 |
-|:------|---------:|-------------------:|----------------:|------------:|
+The unequal class distribution was also considered during evaluation. Since Extroverts represented approximately 73.95% of the training data, a model could achieve relatively high accuracy by favoring the majority class. The majority-class baseline and class-specific evaluation metrics were therefore included to provide a more meaningful comparison.
+
+XGBoost is a gradient-boosting algorithm rather than a neural network, so the project does not use a traditional neural-network training curve. The notebook contains the model-training and validation procedures, including the selected hyperparameters and evaluation results.
+
+One possible improvement to the training process would be to place preprocessing and model fitting together in a Scikit-learn pipeline. This would allow imputation to be fitted separately within each cross-validation fold, providing stricter separation during hyperparameter tuning.
+
+
+## Performance comparison
+
+The Kaggle competition uses **accuracy** as its evaluation metric. Accuracy measures the percentage of predictions that are correct.
+
+\[
+\text{Accuracy} =
+\frac{\text{Number of Correct Predictions}}
+{\text{Total Number of Predictions}}
+\]
+
+Because the target classes are imbalanced, precision, recall, and F1-score were also examined to understand how well the model identifies each personality class.
+
+Precision measures how many predictions for a particular class are correct.
+
+\[
+\text{Precision} = \frac{TP}{TP+FP}
+\]
+
+Recall measures how many actual observations belonging to a class were correctly identified.
+
+\[
+\text{Recall} = \frac{TP}{TP+FN}
+\]
+
+The F1-score combines precision and recall into a single measure.
+
+\[
+F1 = 2 \times
+\frac{\text{Precision}\times\text{Recall}}
+{\text{Precision}+\text{Recall}}
+\]
+
+All models were evaluated using the same validation dataset containing 3,705 records.
+
+### Overall model comparison
+
+| Model | Accuracy | Weighted Precision | Weighted Recall | Weighted F1-score |
+|---|---:|---:|---:|---:|
 | Majority-class baseline | 73.95% | — | — | — |
-| Original XGBoost | 96.84% | 96.84% | 96.84% | 96.84% |
-| **Tuned XGBoost** | **96.90%** | **96.90%** | **96.90%** | **96.90%** |
+| Original XGBoost | 96.8421% | 96.8411% | 96.8421% | 96.8416% |
+| Tuned XGBoost | **96.8961%** | **96.8951%** | **96.8961%** | **96.8956%** |
 
-The tuned model slightly improved on the original XGBoost model and performed substantially better than the majority-class baseline.
+The tuned XGBoost model achieved the highest validation accuracy at approximately 96.90%. This was an improvement of approximately 22.95 percentage points over the majority-class baseline and approximately 0.05 percentage points over the original XGBoost model.
 
-The tuned model's classification report showed approximately:
+The five-fold cross-validation accuracy for the selected configuration was approximately 96.88%.
 
-| Class | Precision | Recall | F1-score |
-|:-----|----------:|-------:|---------:|
-| Extrovert | 98% | 98% | 98% |
-| Introvert | 94% | 94% | 94% |
+### Class-specific performance
 
-These class-specific results are important because the dataset contains more Extroverts than Introverts.
+Because the dataset contains more Extroverts than Introverts, the model's performance on each class is important.
 
-### Feature Importance
+The tuned XGBoost model achieved the following class-specific results:
 
-The tuned XGBoost model identified `Drained_after_socializing` as its most important feature.
+| Personality Class | Precision | Recall | F1-score |
+|---|---:|---:|---:|
+| Extrovert | 97.88% | 97.92% | 97.90% |
+| Introvert | 94.09% | 93.99% | 94.04% |
+
+The model performed well on both classes. The Extrovert class had slightly higher precision, recall, and F1-score, but the model also identified Introverts with approximately 94% precision and recall.
+
+### Confusion matrix
+
+The confusion matrix provides a breakdown of correct and incorrect predictions for the tuned model. Rows represent the actual classes, and columns represent the predicted classes.
+
+| Actual / Predicted | Extrovert | Introvert |
+|---|---:|---:|
+| Extrovert | 2,683 | 57 |
+| Introvert | 58 | 907 |
+
+![Tuned XGBoost validation confusion matrix](figures/tuned_model_confusion_matrix.png)
+
+The model correctly classified 2,683 Extroverts and 907 Introverts. It incorrectly classified 57 Extroverts as Introverts and 58 Introverts as Extroverts.
+
+The confusion matrix shows that the model made relatively few incorrect predictions across both classes.
+
+### Feature importance
+
+Feature importance was examined to understand which features contributed most to the tuned XGBoost model's predictions.
 
 | Feature | Importance |
-|:--------|-----------:|
+|---|---:|
 | `Drained_after_socializing` | 0.830210 |
 | `Stage_fear` | 0.069825 |
 | `Time_spent_Alone` | 0.068525 |
@@ -164,47 +245,157 @@ The tuned XGBoost model identified `Drained_after_socializing` as its most impor
 | `Post_frequency` | 0.005014 |
 | `Friends_circle_size` | 0.001172 |
 
-This indicates that the model relied most heavily on whether someone reported feeling drained after socializing. Feature importance describes the model's use of features; it does not establish that a feature causes a personality type.
+![Tuned XGBoost feature importance](figures/tuned_model_feature_importance.png)
 
-## Final Model and Submission
+`Drained_after_socializing` had the highest feature-importance value, followed by `Stage_fear` and `Time_spent_Alone`. This indicates that these features were particularly influential in the fitted model.
 
-After validation and hyperparameter tuning, the selected XGBoost model was trained again using all **18,524 labeled training records**.
+The high validation accuracy may partly reflect the strong differences between the two classes in the dataset, especially in the categorical features. The feature-importance results are consistent with the patterns observed during exploratory data analysis. However, high performance on this dataset does not establish that the model will generalize equally well to other populations or datasets. Feature importance also does not establish causation.
 
-New imputers were fitted on the full training data and applied to the **6,175 test records**. The final model generated predictions for the test dataset and saved them in `submission.csv`.
+### Kaggle leaderboard comparison
 
-The notebook checked that:
+The notebook generated a `submission.csv` file containing predictions for the 6,175 records in the competition test dataset.
 
-- The submission contained 6,175 rows.
-- The columns matched the sample submission: `id` and `Personality`.
-- There were no missing values in the submission.
+A verified Kaggle leaderboard score is not available in the recorded project results. Therefore, this README reports the held-out validation results and baseline comparison rather than claiming a competition leaderboard score.
 
-The notebook verifies the submission file format, but does not report a Kaggle leaderboard score.
+## Conclusions and future work
 
-## Conclusion and Future Work
+The project successfully developed an XGBoost classification model for predicting the Introvert and Extrovert labels in the Kaggle dataset.
 
-The tuned XGBoost model achieved **96.90% validation accuracy**, outperforming the majority-class baseline and the original XGBoost model. The results suggest that the available social-habit and personality-related features contain useful information for distinguishing between the two classes.
+The tuned model achieved 96.90% validation accuracy, substantially outperforming the majority-class baseline of 73.95%. It also achieved strong class-specific results, with F1-scores of 97.90% for Extroverts and 94.04% for Introverts.
 
-The most important feature was `Drained_after_socializing`, followed by `Stage_fear` and `Time_spent_Alone`.
+The exploratory analysis showed differences between the two classes in their behavioral and social-activity features. The feature-importance analysis identified `Drained_after_socializing` as the most influential feature used by the fitted model.
 
-Future work could include placing preprocessing inside a machine learning pipeline during cross-validation, testing additional models, and evaluating a Kaggle submission using the competition's official metric.
+The results suggest that the dataset contains strong patterns that can help distinguish between the two target classes. However, the model should not be treated as a definitive assessment of an individual's personality. Its predictions reflect patterns in this particular dataset and may not apply to every individual.
 
-## How to Reproduce the Results
+There are several opportunities to improve and extend the project:
 
-### 1. Obtain the Data
+1. **Compare additional classification models:** Evaluate Random Forest, Logistic Regression, and Support Vector Machines to compare their performance with XGBoost.
 
-Download the competition data from the [Kaggle competition page](https://www.kaggle.com/competitions/playground-series-s5e7).
+2. **Improve preprocessing during cross-validation:** Use a Scikit-learn pipeline so that imputation is fitted separately within each cross-validation fold.
 
-Place these files in the project directory:
+3. **Investigate class imbalance:** Explore class weighting and other approaches to determine whether they improve performance for the Introvert class.
+
+4. **Explore additional hyperparameters:** Test a wider range of XGBoost settings to determine whether further improvements are possible.
+
+5. **Evaluate model stability:** Repeat the evaluation using different stratified validation splits to see whether the model produces consistent results.
+
+6. **Investigate prediction errors:** Examine incorrectly classified observations to better understand which records are difficult for the model to distinguish.
+
+7. **Explore feature engineering:** Investigate whether combinations of existing features or additional features could improve classification.
+
+## How to reproduce your results
+
+The following instructions explain how to obtain the data, install the required packages, and run the notebook to reproduce the project results.
+
+### 1. Obtain the data
+
+Download the dataset from the Kaggle competition:
+
+[Predict the Introverts from the Extroverts – Competition Data](https://www.kaggle.com/competitions/playground-series-s5e7/data)
+
+Download the following files:
 
 - `train.csv`
 - `test.csv`
 - `sample_submission.csv`
 
-The data files should not be committed to the public GitHub repository.
+Place the downloaded files in the same project directory as the Jupyter Notebook.
 
-### 2. Install the Required Packages
+The CSV datasets should remain local and should not be uploaded to the public GitHub repository.
+
+### 2. Install the required packages
+
+The project was developed using Python 3.14.4 and the following libraries:
+
+- Pandas
+- NumPy
+- Matplotlib
+- Scikit-learn
+- XGBoost
+- Jupyter Notebook
+
+Install the required packages using:
 
 ```bash
-pip install pandas numpy matplotlib scikit-learn xgboost jupyter
+python3 -m pip install pandas numpy matplotlib scikit-learn xgboost jupyter
+```
 
+### 3. Open the project directory
 
+Clone or download the GitHub repository and navigate to the project directory.
+
+```bash
+cd Introverts_Extroverts
+```
+
+### 4. Start Jupyter Notebook
+
+Run the following command:
+
+```bash
+jupyter notebook
+```
+
+Open the notebook named:
+
+`Introverts_Extroverts.ipynb`
+
+### 5. Run the notebook
+
+Run all cells from beginning to end in their original order.
+
+The notebook performs the following operations:
+
+1. Loads the training and test datasets.
+2. Inspects the dataset structure and missing values.
+3. Performs exploratory data analysis and visualization.
+4. Cleans and preprocesses the data.
+5. Encodes categorical features and the target variable.
+6. Splits the labeled data into training and validation subsets.
+7. Trains and evaluates the majority-class baseline.
+8. Trains the original XGBoost model.
+9. Performs hyperparameter tuning using GridSearchCV.
+10. Evaluates the tuned model using validation metrics.
+11. Displays the confusion matrix and feature-importance results.
+12. Retrains the selected model using all labeled training records.
+13. Generates predictions for the competition test dataset.
+14. Saves the final predictions in `submission.csv`.
+
+Running the notebook in order should reproduce the validation results and generate the final submission file, provided that the same dataset files, random-state settings, and compatible software environment are used.
+
+## Overview of files
+
+The repository contains the main Jupyter Notebook, project documentation, and visualization files.
+
+| File or Directory | Description |
+|---|---|
+| `README.md` | Provides the project overview, dataset description, preprocessing decisions, results, conclusions, and reproduction instructions. |
+| `Introverts_Extroverts.ipynb` | Main notebook containing data loading, cleaning, exploratory data analysis, visualizations, preprocessing, XGBoost training, hyperparameter tuning, evaluation, and final predictions. |
+| `figures/` | Contains the PNG figures used in the README to display numerical distributions, categorical comparisons, the confusion matrix, and feature importance. |
+| `.gitignore` | Specifies local datasets, generated submission files, virtual environments, and notebook checkpoints that should not be tracked by Git. |
+
+The following files are used locally but are not included in the public GitHub repository:
+
+| Local File | Description |
+|---|---|
+| `train.csv` | Kaggle training dataset containing the predictor features and target variable. |
+| `test.csv` | Kaggle test dataset used to generate final predictions. |
+| `sample_submission.csv` | Kaggle example showing the required submission format. |
+| `submission.csv` | Generated file containing the final model predictions. |
+
+## Citations
+
+1. Kaggle. *Predict the Introverts from the Extroverts – Playground Series, Season 5, Episode 7.*  
+   https://www.kaggle.com/competitions/playground-series-s5e7
+
+2. Scikit-learn Developers. *Scikit-learn Documentation.*  
+   https://scikit-learn.org/stable/
+
+3. Scikit-learn Developers. *DummyClassifier Documentation.*  
+   https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyClassifier.html
+
+4. Scikit-learn Developers. *GridSearchCV Documentation.*  
+   https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html
+
+5. XGBoost Developers. *XGBoost Documentation.*  
+   https://xgboost.readthedocs.io/en/stable/
