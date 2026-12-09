@@ -239,15 +239,16 @@ Feature importance was examined to understand which features contributed most to
 
 | Feature | Importance |
 |---|---:|
-| `Drained_after_socializing` | 0.830210 |
-| `Stage_fear` | 0.069825 |
-| `Time_spent_Alone` | 0.068525 |
-| `Social_event_attendance` | 0.015556 |
-| `Going_outside` | 0.009698 |
-| `Post_frequency` | 0.005014 |
-| `Friends_circle_size` | 0.001172 |
+| `Drained_after_socializing` | 0.650619 |
+| `Stage_fear` | 0.099588 |
+| `Time_spent_Alone` | 0.191756 |
+| `Social_event_attendance` | 0.034514 |
+| `Going_outside` | 0.010446 |
+| `Post_frequency` | 0.009878 |
+| `Friends_circle_size` | 0.003199 |
 
-<img width="600" height="300" alt="download" src="https://github.com/user-attachments/assets/22f1a577-3fa2-4b6d-812d-44a294dab310" />
+<img width="600" height="300" alt="download" src="https://github.com/user-attachments/assets/b5478338-7c7a-4dcd-9af8-d42b800388b8" />
+
 
 `Drained_after_socializing` had the highest feature-importance value, followed by `Stage_fear` and `Time_spent_Alone`. This indicates that these features were particularly influential in the fitted model.
 
