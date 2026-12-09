@@ -307,14 +307,26 @@ The CSV datasets should remain local and should not be uploaded to the public Gi
 
 ### 2. Install the required packages
 
-The project was developed using Python 3.14.4 and the following libraries:
+### Software and Hardware Environment
 
-- Pandas
-- NumPy
-- Matplotlib
-- Scikit-learn
-- XGBoost
-- Jupyter Notebook
+The project was developed using Python 3.14.4 in a Jupyter Notebook environment running on Linux through Windows Subsystem for Linux 2 (WSL2).
+
+**Hardware environment:**
+- Operating system: Linux (WSL2)
+- Available CPU cores: 16
+
+**Software and library versions:**
+
+| Software/Library | Version |
+|---|---|
+| Python | 3.14.4 |
+| Pandas | 3.1.1 |
+| NumPy | 2.5.4 |
+| Matplotlib | 3.11.2 |
+| Scikit-learn | 1.9.1 |
+| XGBoost | 3.4.1 |
+
+Pandas and NumPy were used for data manipulation and numerical operations. Matplotlib was used for data visualization. Scikit-learn supported preprocessing, data splitting, hyperparameter tuning, and model evaluation. XGBoost was used to build the classification model.
 
 Install the required packages using:
 
