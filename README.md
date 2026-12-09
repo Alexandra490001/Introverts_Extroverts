@@ -227,7 +227,7 @@ The confusion matrix provides a breakdown of correct and incorrect predictions f
 | Extrovert | 2,683 | 57 |
 | Introvert | 58 | 907 |
 
-<img width="400" height="400" alt="download" src="https://github.com/user-attachments/assets/d79e8ff2-474b-4551-a4ad-fe1bde3d19e3" />
+<img width="400" height="250" alt="download" src="https://github.com/user-attachments/assets/d79e8ff2-474b-4551-a4ad-fe1bde3d19e3" />
 
 The model correctly classified 2,683 Extroverts and 907 Introverts. It incorrectly classified 57 Extroverts as Introverts and 58 Introverts as Extroverts.
 
