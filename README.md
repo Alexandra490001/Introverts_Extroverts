@@ -82,7 +82,7 @@ The percentages for `Drained_after_socializing` were:
 
 These comparisons show that Introverts in this dataset more frequently reported stage fear and feeling drained after socializing. Extroverts more frequently reported not experiencing these characteristics.
 
-<img width="400" height="200" alt="download" src="https://github.com/user-attachments/assets/5ee128b2-93de-4d82-bdbc-9f1cb3a6672f" />
+<img width="600" height="300" alt="download" src="https://github.com/user-attachments/assets/5ee128b2-93de-4d82-bdbc-9f1cb3a6672f" />
 
 The numerical features were also examined using correlation analysis. `Time_spent_Alone` was negatively correlated with the other numerical social-activity features, while several social-activity features were positively related.
 
@@ -199,7 +199,7 @@ All models were evaluated using the same validation dataset containing 3,705 rec
 | Original XGBoost | 96.8421% | 96.8411% | 96.8421% | 96.8416% |
 | Tuned XGBoost | **96.8961%** | **96.8951%** | **96.8961%** | **96.8956%** |
 
-<img width="400" height="400" alt="download" src="https://github.com/user-attachments/assets/da8ed6c2-f1ad-4953-b4b0-de273db39d72" />
+<img width="600" height="300" alt="download" src="https://github.com/user-attachments/assets/da8ed6c2-f1ad-4953-b4b0-de273db39d72" />
 
 The tuned XGBoost model achieved the highest validation accuracy at approximately 96.90%. This was an improvement of approximately 22.95 percentage points over the majority-class baseline and approximately 0.05 percentage points over the original XGBoost model.
 
@@ -227,7 +227,7 @@ The confusion matrix provides a breakdown of correct and incorrect predictions f
 | Extrovert | 2,683 | 57 |
 | Introvert | 58 | 907 |
 
-<img width="400" height="400" alt="download" src="https://github.com/user-attachments/assets/d79e8ff2-474b-4551-a4ad-fe1bde3d19e3" />
+<img width="600" height="300" alt="download" src="https://github.com/user-attachments/assets/d79e8ff2-474b-4551-a4ad-fe1bde3d19e3" />
 
 The model correctly classified 2,683 Extroverts and 907 Introverts. It incorrectly classified 57 Extroverts as Introverts and 58 Introverts as Extroverts.
 
@@ -247,7 +247,7 @@ Feature importance was examined to understand which features contributed most to
 | `Post_frequency` | 0.005014 |
 | `Friends_circle_size` | 0.001172 |
 
-<img width="400" height="400" alt="download" src="https://github.com/user-attachments/assets/22f1a577-3fa2-4b6d-812d-44a294dab310" />
+<img width="600" height="300" alt="download" src="https://github.com/user-attachments/assets/22f1a577-3fa2-4b6d-812d-44a294dab310" />
 
 `Drained_after_socializing` had the highest feature-importance value, followed by `Stage_fear` and `Time_spent_Alone`. This indicates that these features were particularly influential in the fitted model.
 
