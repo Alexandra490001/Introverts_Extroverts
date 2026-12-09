@@ -161,33 +161,33 @@ One possible improvement to the training process would be to place preprocessing
 
 The Kaggle competition uses **accuracy** as its evaluation metric. Accuracy measures the percentage of predictions that are correct.
 
-\[
+$$
 \text{Accuracy} =
 \frac{\text{Number of Correct Predictions}}
 {\text{Total Number of Predictions}}
-\]
+$$
 
 Because the target classes are imbalanced, precision, recall, and F1-score were also examined to understand how well the model identifies each personality class.
 
 Precision measures how many predictions for a particular class are correct.
 
-\[
+$$
 \text{Precision} = \frac{TP}{TP+FP}
-\]
+$$
 
 Recall measures how many actual observations belonging to a class were correctly identified.
 
-\[
+$$
 \text{Recall} = \frac{TP}{TP+FN}
-\]
+$$
 
 The F1-score combines precision and recall into a single measure.
 
-\[
+$$
 F1 = 2 \times
-\frac{\text{Precision}\times\text{Recall}}
+\frac{\text{Precision} \times \text{Recall}}
 {\text{Precision}+\text{Recall}}
-\]
+$$
 
 All models were evaluated using the same validation dataset containing 3,705 records.
 
